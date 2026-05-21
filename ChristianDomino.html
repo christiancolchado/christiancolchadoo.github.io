@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>DOMINÓ LEGENDS AAA</title>
+
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap');
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    overflow:hidden;
+    font-family:'Play',sans-serif;
+    height:100vh;
+
+    background:
+    radial-gradient(circle at center,
+    rgba(0,0,0,.35),
+    rgba(0,0,0,.96)),
+    linear-gradient(
+        135deg,
+        #1a1f2b,
+        #0f1118,
+        #060709
+    );
+
+    color:white;
+}
+
+/* =========================
+   PARTICLES
+========================= */
+
+canvas{
+    position:fixed;
+    inset:0;
+    z-index:0;
+}
+
+/* =========================
+   MENU
+========================= */
+
+#menu{
+    position:absolute;
+    inset:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index:10;
+    backdrop-filter:blur(5px);
+}
+
+.panel{
+    width:520px;
+
+    background:
+    linear-gradient(
+        145deg,
+        rgba(35,35,45,.95),
+        rgba(12,12,18,.95)
+    );
+
+    border-radius:28px;
+
+    padding:40px;
+
+    border:1px solid rgba(255,255,255,.08);
+
+    box-shadow:
+    0 20px 60px rgba(0,0,0,.85),
+    0 0 30px rgba(0,255,255,.06),
+    inset 0 0 25px rgba(255,255,255,.03);
+}
+
+.title{
+    text-align:center;
+    font-size:58px;
+    font-weight:900;
+
+    background:linear-gradient(
+        90deg,
+        #ffffff,
+        #7ae8ff,
+        #ffffff
+    );
+
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.subtitle{
+    text-align:center;
+    margin-top:10px;
+    opacity:.7;
+}
+
+.profile{
+    margin-top:30px;
+
+    padding:18px;
+
+    border-radius:20px;
+
+    background:rgba(255,255,255,.04);
+
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+.avatar{
+    width:75px;
+    height:75px;
+    border-radius:50%;
+
+    background:
+    radial-gradient(circle at top,
+    #7ae8ff,
+    #244b68);
+
+    box-shadow:
+    0 0 25px rgba(0,255,255,.35);
+}
+
+.rank{
+    margin-top:6px;
+    color:#7ae8ff;
+}
+
+button{
+    border:none;
+    cursor:pointer;
+
+    transition:.25s;
+
+    font-family:'Play',sans-serif;
+}
+
+.menuBtn{
+    width:100%;
+    margin-top:18px;
+
+    padding:16px;
+
+    border-radius:18px;
+
+    background:
+    linear-gradient(
+        145deg,
+        #2a8cff,
+        #1658c7
+    );
+
+    color:white;
+    font-size:17px;
+    font-weight:bold;
+
+    box-shadow:
+    0 10px 25px rgba(0,0,0,.45),
+    0 0 18px rgba(0,140,255,.35);
+}
+
+.menuBtn:hover{
+    transform:translateY(-4px) scale(1.02);
+}
+
+/* =========================
+   GAME
+========================= */
+
+#game{
+    position:absolute;
+    inset:0;
+    display:none;
+    z-index:2;
+}
+
+/* =========================
+   HUD
+========================= */
+
+.hud{
+    position:absolute;
+    top:15px;
+    left:15px;
+    right:15px;
+
+    display:flex;
+    justify-content:space-between;
+
+    z-index:10;
+}
+
+.hudLeft,
+.hudRight{
+    display:flex;
+    gap:12px;
+}
+
+.hudBox{
+    padding:12px 18px;
+
+    border-radius:16px;
+
+    background:rgba(0,0,0,.45);
+
+    border:1px solid rgba(255,255,255,.08);
+
+    backdrop-filter:blur(10px);
+
+    box-shadow:
+    0 0 20px rgba(0,255,255,.05);
+}
+
+/* =========================
+   TABLE
+========================= */
+
+.table{
+    position:absolute;
+    inset:0;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.board{
+    width:84%;
+    height:65%;
+    position:relative;
+
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    align-content:center;
+
+    gap:10px;
+
+    border-radius:65px;
+    overflow:hidden;
+
+    background:
+    linear-gradient(145deg,#2f2014,#1d120b);
+
+    border:14px solid #0e0905;
+}
+
+.board::before{
+    content:'';
+
+    position:absolute;
+    inset:35px;
+
+    border-radius:45px;
+
+    background:
+    radial-gradient(circle at center,
+    #127048,
+    #0a4a2f 60%,
+    #042518);
+
+    box-shadow:
+    inset 0 0 50px rgba(255,255,255,.04),
+    inset 0 0 120px rgba(0,0,0,.45);
+}
+
+/* =========================
+   PLAYER HAND
+========================= */
+
+#playerHand{
+    position:absolute;
+
+    bottom:15px;
+    left:50%;
+
+    transform:translateX(-50%);
+
+    display:flex;
+    gap:10px;
+
+    z-index:20;
+}
+
+/* =========================
+   TILE
+========================= */
+
+.tile{
+    width:84px;
+    height:42px;
+
+    position:absolute;
+
+    border-radius:12px;
+
+    background:
+    linear-gradient(
+        145deg,
+        #ffffff,
+        #e8e8e8,
+        #cacaca
+    );
+
+    border:2px solid #999;
+
+    overflow:hidden;
+
+    display:flex;
+
+    transition:
+    transform .25s,
+    left .4s,
+    top .4s;
+
+    box-shadow:
+    0 8px 18px rgba(0,0,0,.55),
+    inset 0 2px 2px rgba(255,255,255,.9),
+    0 0 12px rgba(255,255,255,.15);
+}
+
+#playerHand .tile{
+    position:relative;
+}
+
+#playerHand .tile:hover{
+    transform:
+    translateY(-12px)
+    scale(1.06);
+}
+
+.tile::before{
+    content:'';
+
+    position:absolute;
+
+    left:50%;
+    top:4px;
+
+    width:2px;
+    height:calc(100% - 8px);
+
+    background:#333;
+}
+
+.vertical{
+    width:42px;
+    height:84px;
+
+    flex-direction:column;
+}
+
+.vertical::before{
+    top:50%;
+    left:4px;
+
+    width:calc(100% - 8px);
+    height:2px;
+}
+
+/* =========================
+   DOTS
+========================= */
+
+.dots{
+    width:50%;
+    height:100%;
+    position:relative;
+}
+
+.vertical .dots{
+    width:100%;
+    height:50%;
+}
+
+.dot{
+    width:7px;
+    height:7px;
+
+    border-radius:50%;
+
+    background:#111;
+
+    position:absolute;
+}
+
+.center{
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+}
+
+.topLeft{
+    top:7px;
+    left:8px;
+}
+
+.topRight{
+    top:7px;
+    right:8px;
+}
+
+.bottomLeft{
+    bottom:7px;
+    left:8px;
+}
+
+.bottomRight{
+    bottom:7px;
+    right:8px;
+}
+
+.midLeft{
+    top:50%;
+    left:8px;
+    transform:translateY(-50%);
+}
+
+.midRight{
+    top:50%;
+    right:8px;
+    transform:translateY(-50%);
+}
+
+/* =========================
+   CPU
+========================= */
+
+.cpu{
+    position:absolute;
+    display:flex;
+    gap:5px;
+    z-index:3;
+}
+
+.cpuTile{
+    width:28px;
+    height:56px;
+
+    border-radius:8px;
+
+    background:
+    linear-gradient(
+        145deg,
+        #f0f0f0,
+        #7d7d7d
+    );
+
+    border:2px solid #444;
+}
+
+.cpuTop{
+    top:12px;
+    left:50%;
+    transform:translateX(-50%);
+}
+
+.cpuLeft{
+    left:12px;
+    top:50%;
+    transform:translateY(-50%);
+    flex-direction:column;
+}
+
+.cpuRight{
+    right:12px;
+    top:50%;
+    transform:translateY(-50%);
+    flex-direction:column;
+}
+
+/* =========================
+   MESSAGE
+========================= */
+
+#message{
+    position:absolute;
+
+    top:50%;
+    left:50%;
+
+    transform:translate(-50%,-50%);
+
+    font-size:54px;
+    font-weight:bold;
+
+    z-index:50;
+
+    display:none;
+
+    text-shadow:
+    0 0 20px rgba(0,255,255,.8);
+}
+
+#passBtn{
+    position:absolute;
+
+    bottom:95px;
+    left:50%;
+
+    transform:translateX(-50%);
+
+    z-index:20;
+
+    padding:14px 24px;
+
+    border-radius:18px;
+
+    background:
+    linear-gradient(
+        145deg,
+        #ff9f1a,
+        #ff6f00
+    );
+
+    color:white;
+
+    font-weight:bold;
+
+    box-shadow:
+    0 0 20px rgba(255,150,0,.35);
+}
+
+#passBtn:hover{
+    transform:
+    translateX(-50%)
+    scale(1.05);
+}
+
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<!-- MENU -->
+
+<div id="menu">
+
+    <div class="panel">
+
+        <div class="title">DOMINÓ</div>
+
+        <div class="subtitle">
+            AAA VIDEO GAME EDITION
+        </div>
+
+        <div class="profile">
+
+            <div class="avatar"></div>
+
+            <div>
+                <div>Jugador</div>
+                <div class="rank">RANGO LEYENDA</div>
+            </div>
+
+        </div>
+
+        <button class="menuBtn" onclick="startGame()">
+            ▶ INICIAR PARTIDA
+        </button>
+
+        <button class="menuBtn" onclick="showRanking()">
+            🏆 RANKING
+        </button>
+
+    </div>
+
+</div>
+
+<!-- GAME -->
+
+<div id="game">
+
+    <div class="hud">
+
+        <div class="hudLeft">
+
+            <div class="hudBox">
+                TURNO:
+                <span id="turnText">Jugador</span>
+            </div>
+
+            <div class="hudBox">
+                PUNTOS:
+                <span id="score">0</span>
+            </div>
+
+        </div>
+
+        <div class="hudRight">
+
+            <div class="hudBox">
+
+                <button onclick="restartGame()">
+                    🔄 REINICIAR
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="table">
+
+        <div class="board" id="board">
+
+            <div class="cpu cpuTop" id="cpuTop"></div>
+            <div class="cpu cpuLeft" id="cpuLeft"></div>
+            <div class="cpu cpuRight" id="cpuRight"></div>
+
+        </div>
+
+    </div>
+
+    <button id="passBtn" onclick="playerPass()">
+        ⏭ PASAR
+    </button>
+
+    <div id="playerHand"></div>
+
+    <div id="message"></div>
+
+</div>
+
+<script>
+
+/* =========================
+   AUDIO
+========================= */
+
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function playSound(freq,duration){
+
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.frequency.value=freq;
+    osc.type='triangle';
+
+    gain.gain.value=.05;
+
+    osc.start();
+
+    gain.gain.exponentialRampToValueAtTime(
+        0.0001,
+        audioCtx.currentTime+duration
+    );
+
+    osc.stop(audioCtx.currentTime+duration);
+}
+
+/* =========================
+   PARTICLES
+========================= */
+
+const canvas=document.getElementById("particles");
+const ctx=canvas.getContext("2d");
+
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+let particles=[];
+
+for(let i=0;i<120;i++){
+
+    particles.push({
+        x:Math.random()*canvas.width,
+        y:Math.random()*canvas.height,
+        r:Math.random()*2,
+        dx:(Math.random()-.5)*.25,
+        dy:(Math.random()-.5)*.25
+    });
+}
+
+function animateParticles(){
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    particles.forEach(p=>{
+
+        p.x+=p.dx;
+        p.y+=p.dy;
+
+        if(p.x<0||p.x>canvas.width)p.dx*=-1;
+        if(p.y<0||p.y>canvas.height)p.dy*=-1;
+
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+
+        ctx.fillStyle='rgba(0,255,255,.18)';
+        ctx.fill();
+    });
+
+    requestAnimationFrame(animateParticles);
+}
+
+animateParticles();
+
+/* =========================
+   VARIABLES
+========================= */
+
+let deck=[];
+let player=[];
+let cpus=[[],[],[]];
+
+let board=[];
+
+let leftValue=null;
+let rightValue=null;
+
+let currentTurn=0;
+let passes=0;
+
+/* =========================
+   CREATE DECK
+========================= */
+
+function createDeck(){
+
+    deck=[];
+
+    for(let i=0;i<=6;i++){
+
+        for(let j=i;j<=6;j++){
+
+            deck.push({
+                a:i,
+                b:j
+            });
+        }
+    }
+}
+
+/* =========================
+   SHUFFLE
+========================= */
+
+function shuffle(array){
+
+    for(let i=array.length-1;i>0;i--){
+
+        const j=Math.floor(Math.random()*(i+1));
+
+        [array[i],array[j]]=[array[j],array[i]];
+    }
+}
+
+/* =========================
+   DEAL
+========================= */
+
+function deal(){
+
+    shuffle(deck);
+
+    player=deck.splice(0,7);
+
+    for(let i=0;i<3;i++){
+
+        cpus[i]=deck.splice(0,7);
+    }
+}
+
+/* =========================
+   DOTS
+========================= */
+
+function createDots(number){
+
+    const positions={
+
+        1:['center'],
+
+        2:['topLeft','bottomRight'],
+
+        3:['topLeft','center','bottomRight'],
+
+        4:['topLeft','topRight','bottomLeft','bottomRight'],
+
+        5:['topLeft','topRight','center','bottomLeft','bottomRight'],
+
+        6:[
+            'topLeft','topRight',
+            'midLeft','midRight',
+            'bottomLeft','bottomRight'
+        ]
+    };
+
+    let html='<div class="dots">';
+
+    if(number!==0){
+
+        positions[number].forEach(pos=>{
+
+            html+=`<div class="dot ${pos}"></div>`;
+        });
+    }
+
+    html+='</div>';
+
+    return html;
+}
+
+/* =========================
+   HAND
+========================= */
+
+function renderHand(){
+
+    const hand=document.getElementById("playerHand");
+
+    hand.innerHTML='';
+
+    player.forEach((tile,index)=>{
+
+        const div=document.createElement("div");
+
+        div.className='tile';
+
+        if(tile.a===tile.b){
+
+            div.classList.add('vertical');
+        }
+
+        div.innerHTML=
+            createDots(tile.a)+
+            createDots(tile.b);
+
+        div.onclick=()=>playTile(index);
+
+        hand.appendChild(div);
+    });
+}
+
+/* =========================
+   CPU
+========================= */
+
+function renderCPU(){
+
+    document.getElementById("cpuTop").innerHTML=
+    cpus[0].map(()=>`<div class="cpuTile"></div>`).join('');
+
+    document.getElementById("cpuLeft").innerHTML=
+    cpus[1].map(()=>`<div class="cpuTile"></div>`).join('');
+
+    document.getElementById("cpuRight").innerHTML=
+    cpus[2].map(()=>`<div class="cpuTile"></div>`).join('');
+}
+
+/* =========================
+   START
+========================= */
+
+function startGame(){
+
+    playSound(240,.35);
+
+    document.getElementById("menu").style.display='none';
+    document.getElementById("game").style.display='block';
+
+    restartGame();
+}
+
+/* =========================
+   FIND MULA 6
+========================= */
+
+function findStartingPlayer(){
+
+    let started=false;
+
+    let idxPlayer=player.findIndex(
+        t=>t.a===6&&t.b===6
+    );
+
+    if(idxPlayer!==-1){
+
+        currentTurn=0;
+
+        setTimeout(()=>{
+
+            playTile(idxPlayer,true);
+
+        },600);
+
+        started=true;
+    }
+
+    if(!started){
+
+        cpus.forEach((cpu,index)=>{
+
+            if(started)return;
+
+            let idx=cpu.findIndex(
+                t=>t.a===6&&t.b===6
+            );
+
+            if(idx!==-1){
+
+                currentTurn=index+1;
+
+                setTimeout(()=>{
+
+                    cpuPlay(index,true);
+
+                },600);
+
+                started=true;
+            }
+        });
+    }
+}
+
+/* =========================
+   CAN PLAY
+========================= */
+
+function canPlay(tile){
+
+    if(board.length===0)return true;
+
+    return(
+        tile.a===leftValue||
+        tile.b===leftValue||
+        tile.a===rightValue||
+        tile.b===rightValue
+    );
+}
+
+/* =========================
+   FLIP TILE
+========================= */
+
+function flipTile(tile){
+
+    return{
+        a:tile.b,
+        b:tile.a
+    };
+}
+
+/* =========================
+   ADD BOARD TILE
+========================= */
+
+function addBoardTile(tile){
+
+    if(board.length===0){
+
+        board.push(tile);
+
+        leftValue=tile.a;
+        rightValue=tile.b;
+
+    }else{
+
+        if(tile.a===rightValue){
+
+            rightValue=tile.b;
+
+            board.push(tile);
+
+        }else if(tile.b===rightValue){
+
+            tile=flipTile(tile);
+
+            rightValue=tile.b;
+
+            board.push(tile);
+
+        }else if(tile.b===leftValue){
+
+            leftValue=tile.a;
+
+            board.unshift(tile);
+
+        }else if(tile.a===leftValue){
+
+            tile=flipTile(tile);
+
+            leftValue=tile.a;
+
+            board.unshift(tile);
+        }
+    }
+
+    drawBoard();
+}
+
+/* =========================
+   DRAW BOARD
+========================= */
+
+function drawBoard(){
+
+    document.querySelectorAll(".boardTile").forEach(e=>e.remove());
+
+    const boardDiv = document.getElementById("board");
+    const rect = boardDiv.getBoundingClientRect();
+
+    const tileW = 84;
+    const tileH = 42;
+
+    const gapX = 6;
+    const gapY = 10;
+
+    const stepX = tileW + gapX;
+    const stepY = tileH + gapY;
+
+    // 🔥 usa TODA la mesa disponible
+    const maxCols = Math.floor((rect.width - 80) / stepX);
+
+    let col = 0;
+    let row = 0;
+
+    // centrado dinámico vertical
+    const totalRows = Math.ceil(board.length / maxCols);
+    const startY = rect.height / 2 - (totalRows * stepY) / 2;
+
+    const startX = rect.width / 2 - (maxCols * stepX) / 2;
+
+    board.forEach((tile)=>{
+
+        const div = document.createElement("div");
+        div.className = "tile boardTile";
+
+        if(tile.a === tile.b){
+            div.classList.add("vertical");
+        }
+
+        div.innerHTML =
+            createDots(tile.a) +
+            createDots(tile.b);
+
+        // 📌 posición estable sin cruces
+        const x = startX + col * stepX;
+        const y = startY + row * stepY;
+
+        div.style.left = x + "px";
+        div.style.top = y + "px";
+
+        boardDiv.appendChild(div);
+
+        // avanzar en orden exacto
+        col++;
+
+        // 🔥 si ya no cabe → nueva fila
+        if(col >= maxCols){
+            col = 0;
+            row++;
+        }
+    });
+}
+
+/* =========================
+   PLAYER PLAY
+========================= */
+
+function playTile(index,forced=false){
+
+    if(currentTurn!==0 && !forced)return;
+
+    let tile=player[index];
+
+    if(!canPlay(tile) && !forced){
+
+        showMessage("NO PUEDES JUGAR");
+        return;
+    }
+
+    playSound(520,.12);
+
+    passes=0;
+
+    player.splice(index,1);
+
+    addBoardTile(tile);
+
+    renderHand();
+
+    if(player.length===0){
+
+        victory("¡GANASTE!");
+        return;
+    }
+
+    nextTurn();
+}
+
+/* =========================
+   CPU AI
+========================= */
+
+function cpuPlay(cpuIndex,forced=false){
+
+    let cpu=cpus[cpuIndex];
+
+    let playable=cpu.filter(t=>canPlay(t));
+
+    if(playable.length===0 && !forced){
+
+        passes++;
+
+        showMessage("CPU "+(cpuIndex+1)+" PASA");
+
+        if(passes>=4){
+
+            blockedGame();
+            return;
+        }
+
+        nextTurn();
+        return;
+    }
+
+    passes=0;
+
+    let bestTile;
+
+    if(forced){
+
+        bestTile=cpu.find(
+            t=>t.a===6&&t.b===6
+        );
+
+    }else{
+
+        bestTile=playable.sort(
+            (a,b)=>(b.a+b.b)-(a.a+a.b)
+        )[0];
+    }
+
+    let idx=cpu.indexOf(bestTile);
+
+    cpu.splice(idx,1);
+
+    addBoardTile(bestTile);
+
+    renderCPU();
+
+    playSound(230,.12);
+
+    if(cpu.length===0){
+
+        victory("CPU "+(cpuIndex+1)+" GANA");
+        return;
+    }
+
+    nextTurn();
+}
+
+/* =========================
+   PASS
+========================= */
+
+function playerPass(){
+
+    passes++;
+
+    showMessage("PASAS TURNO");
+
+    if(passes>=4){
+
+        blockedGame();
+        return;
+    }
+
+    nextTurn();
+}
+
+/* =========================
+   BLOCKED
+========================= */
+
+function blockedGame(){
+
+    let scores=[
+
+        countPoints(player),
+
+        countPoints(cpus[0]),
+
+        countPoints(cpus[1]),
+
+        countPoints(cpus[2])
+    ];
+
+    let min=Math.min(...scores);
+
+    let winner=scores.indexOf(min);
+
+    if(winner===0){
+
+        victory("¡GANAS POR MENOS PUNTOS!");
+
+    }else{
+
+        victory("CPU "+winner+" GANA");
+    }
+}
+
+/* =========================
+   COUNT
+========================= */
+
+function countPoints(hand){
+
+    let total=0;
+
+    hand.forEach(t=>{
+
+        total+=t.a+t.b;
+    });
+
+    return total;
+}
+
+/* =========================
+   TURNS
+========================= */
+
+function nextTurn(){
+
+    currentTurn++;
+
+    if(currentTurn>3){
+
+        currentTurn=0;
+    }
+
+    updateTurn();
+
+    if(currentTurn!==0){
+
+        setTimeout(()=>{
+
+            cpuPlay(currentTurn-1);
+
+        },900);
+    }
+}
+
+function updateTurn(){
+
+    const names=[
+        "Jugador",
+        "CPU 1",
+        "CPU 2",
+        "CPU 3"
+    ];
+
+    document.getElementById("turnText").innerText=
+    names[currentTurn];
+}
+
+/* =========================
+   MESSAGE
+========================= */
+
+function showMessage(text){
+
+    const msg=document.getElementById("message");
+
+    msg.style.display='block';
+    msg.innerText=text;
+
+    setTimeout(()=>{
+
+        msg.style.display='none';
+
+    },1200);
+}
+
+function victory(text){
+
+    playSound(880,.7);
+
+    const msg=document.getElementById("message");
+
+    msg.style.display='block';
+    msg.innerText=text;
+}
+
+/* =========================
+   RESTART
+========================= */
+
+function restartGame(){
+
+    passes=0;
+
+    deck=[];
+    player=[];
+    cpus=[[],[],[]];
+
+    board=[];
+
+    leftValue=null;
+    rightValue=null;
+
+    currentTurn=0;
+
+    document
+    .querySelectorAll(".boardTile")
+    .forEach(e=>e.remove());
+
+    document.getElementById("message").style.display='none';
+
+    createDeck();
+
+    deal();
+
+    renderHand();
+
+    renderCPU();
+
+    updateTurn();
+
+    findStartingPlayer();
+}
+
+/* =========================
+   RANKING
+========================= */
+
+function showRanking(){
+
+    alert(
+`🏆 RANKING
+
+1. Christian - 2500
+2. Titan - 2100
+3. Shadow - 1800
+4. Nova - 1600`
+    );
+}
+
+</script>
+</body>
+</html>

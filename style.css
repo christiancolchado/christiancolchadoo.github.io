@@ -1,0 +1,528 @@
+@import url('https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap');
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    overflow:hidden;
+    font-family:'Play',sans-serif;
+    height:100vh;
+
+    background:
+    radial-gradient(circle at center,
+    rgba(0,0,0,.35),
+    rgba(0,0,0,.96)),
+    linear-gradient(
+        135deg,
+        #1a1f2b,
+        #0f1118,
+        #060709
+    );
+
+    color:white;
+}
+
+/* =========================
+   PARTICLES
+========================= */
+
+canvas{
+    position:fixed;
+    inset:0;
+    z-index:0;
+}
+
+/* =========================
+   MENU
+========================= */
+
+#menu{
+    position:absolute;
+    inset:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index:10;
+    backdrop-filter:blur(5px);
+}
+
+.panel{
+    width:520px;
+
+    background:
+    linear-gradient(
+        145deg,
+        rgba(35,35,45,.95),
+        rgba(12,12,18,.95)
+    );
+
+    border-radius:28px;
+
+    padding:40px;
+
+    border:1px solid rgba(255,255,255,.08);
+
+    box-shadow:
+    0 20px 60px rgba(0,0,0,.85),
+    0 0 30px rgba(0,255,255,.06),
+    inset 0 0 25px rgba(255,255,255,.03);
+}
+
+.title{
+    text-align:center;
+    font-size:58px;
+    font-weight:900;
+
+    background:linear-gradient(
+        90deg,
+        #ffffff,
+        #7ae8ff,
+        #ffffff
+    );
+
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.subtitle{
+    text-align:center;
+    margin-top:10px;
+    opacity:.7;
+}
+
+.profile{
+    margin-top:30px;
+
+    padding:18px;
+
+    border-radius:20px;
+
+    background:rgba(255,255,255,.04);
+
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+.avatar{
+    width:75px;
+    height:75px;
+    border-radius:50%;
+
+    background:
+    radial-gradient(circle at top,
+    #7ae8ff,
+    #244b68);
+
+    box-shadow:
+    0 0 25px rgba(0,255,255,.35);
+}
+
+.rank{
+    margin-top:6px;
+    color:#7ae8ff;
+}
+
+button{
+    border:none;
+    cursor:pointer;
+
+    transition:.25s;
+
+    font-family:'Play',sans-serif;
+}
+
+.menuBtn{
+    width:100%;
+    margin-top:18px;
+
+    padding:16px;
+
+    border-radius:18px;
+
+    background:
+    linear-gradient(
+        145deg,
+        #2a8cff,
+        #1658c7
+    );
+
+    color:white;
+    font-size:17px;
+    font-weight:bold;
+
+    box-shadow:
+    0 10px 25px rgba(0,0,0,.45),
+    0 0 18px rgba(0,140,255,.35);
+}
+
+.menuBtn:hover{
+    transform:translateY(-4px) scale(1.02);
+}
+
+/* =========================
+   GAME
+========================= */
+
+#game{
+    position:absolute;
+    inset:0;
+    display:none;
+    z-index:2;
+}
+
+/* =========================
+   HUD
+========================= */
+
+.hud{
+    position:absolute;
+    top:15px;
+    left:15px;
+    right:15px;
+
+    display:flex;
+    justify-content:space-between;
+
+    z-index:10;
+}
+
+.hudLeft,
+.hudRight{
+    display:flex;
+    gap:12px;
+}
+
+.hudBox{
+    padding:12px 18px;
+
+    border-radius:16px;
+
+    background:rgba(0,0,0,.45);
+
+    border:1px solid rgba(255,255,255,.08);
+
+    backdrop-filter:blur(10px);
+
+    box-shadow:
+    0 0 20px rgba(0,255,255,.05);
+}
+
+/* =========================
+   TABLE
+========================= */
+
+.table{
+    position:absolute;
+    inset:0;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.board{
+    width:84%;
+    height:65%;
+    position:relative;
+
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    align-content:center;
+
+    gap:10px;
+
+    border-radius:65px;
+    overflow:hidden;
+
+    background:
+    linear-gradient(145deg,#2f2014,#1d120b);
+
+    border:14px solid #0e0905;
+}
+
+.board::before{
+    content:'';
+
+    position:absolute;
+    inset:35px;
+
+    border-radius:45px;
+
+    background:
+    radial-gradient(circle at center,
+    #127048,
+    #0a4a2f 60%,
+    #042518);
+
+    box-shadow:
+    inset 0 0 50px rgba(255,255,255,.04),
+    inset 0 0 120px rgba(0,0,0,.45);
+}
+
+/* =========================
+   PLAYER HAND
+========================= */
+
+#playerHand{
+    position:absolute;
+
+    bottom:15px;
+    left:50%;
+
+    transform:translateX(-50%);
+
+    display:flex;
+    gap:10px;
+
+    z-index:20;
+}
+
+/* =========================
+   TILE
+========================= */
+
+.tile{
+    width:84px;
+    height:42px;
+
+    position:absolute;
+
+    border-radius:12px;
+
+    background:
+    linear-gradient(
+        145deg,
+        #ffffff,
+        #e8e8e8,
+        #cacaca
+    );
+
+    border:2px solid #999;
+
+    overflow:hidden;
+
+    display:flex;
+
+    transition:
+    transform .25s,
+    left .4s,
+    top .4s;
+
+    box-shadow:
+    0 8px 18px rgba(0,0,0,.55),
+    inset 0 2px 2px rgba(255,255,255,.9),
+    0 0 12px rgba(255,255,255,.15);
+}
+
+#playerHand .tile{
+    position:relative;
+}
+
+#playerHand .tile:hover{
+    transform:
+    translateY(-12px)
+    scale(1.06);
+}
+
+.tile::before{
+    content:'';
+
+    position:absolute;
+
+    left:50%;
+    top:4px;
+
+    width:2px;
+    height:calc(100% - 8px);
+
+    background:#333;
+}
+
+.vertical{
+    width:42px;
+    height:84px;
+
+    flex-direction:column;
+}
+
+.vertical::before{
+    top:50%;
+    left:4px;
+
+    width:calc(100% - 8px);
+    height:2px;
+}
+
+/* =========================
+   DOTS
+========================= */
+
+.dots{
+    width:50%;
+    height:100%;
+    position:relative;
+}
+
+.vertical .dots{
+    width:100%;
+    height:50%;
+}
+
+.dot{
+    width:7px;
+    height:7px;
+
+    border-radius:50%;
+
+    background:#111;
+
+    position:absolute;
+}
+
+.center{
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+}
+
+.topLeft{
+    top:7px;
+    left:8px;
+}
+
+.topRight{
+    top:7px;
+    right:8px;
+}
+
+.bottomLeft{
+    bottom:7px;
+    left:8px;
+}
+
+.bottomRight{
+    bottom:7px;
+    right:8px;
+}
+
+.midLeft{
+    top:50%;
+    left:8px;
+    transform:translateY(-50%);
+}
+
+.midRight{
+    top:50%;
+    right:8px;
+    transform:translateY(-50%);
+}
+
+/* =========================
+   CPU
+========================= */
+
+.cpu{
+    position:absolute;
+    display:flex;
+    gap:5px;
+    z-index:3;
+}
+
+.cpuTile{
+    width:28px;
+    height:56px;
+
+    border-radius:8px;
+
+    background:
+    linear-gradient(
+        145deg,
+        #f0f0f0,
+        #7d7d7d
+    );
+
+    border:2px solid #444;
+}
+
+.cpuTop{
+    top:12px;
+    left:50%;
+    transform:translateX(-50%);
+}
+
+.cpuLeft{
+    left:12px;
+    top:50%;
+    transform:translateY(-50%);
+    flex-direction:column;
+}
+
+.cpuRight{
+    right:12px;
+    top:50%;
+    transform:translateY(-50%);
+    flex-direction:column;
+}
+
+/* =========================
+   MESSAGE
+========================= */
+
+#message{
+    position:absolute;
+
+    top:50%;
+    left:50%;
+
+    transform:translate(-50%,-50%);
+
+    font-size:54px;
+    font-weight:bold;
+
+    z-index:50;
+
+    display:none;
+
+    text-shadow:
+    0 0 20px rgba(0,255,255,.8);
+}
+
+#passBtn{
+    position:absolute;
+
+    bottom:95px;
+    left:50%;
+
+    transform:translateX(-50%);
+
+    z-index:20;
+
+    padding:14px 24px;
+
+    border-radius:18px;
+
+    background:
+    linear-gradient(
+        145deg,
+        #ff9f1a,
+        #ff6f00
+    );
+
+    color:white;
+
+    font-weight:bold;
+
+    box-shadow:
+    0 0 20px rgba(255,150,0,.35);
+}
+
+#passBtn:hover{
+    transform:
+    translateX(-50%)
+    scale(1.05);
+}
